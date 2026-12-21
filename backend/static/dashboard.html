@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OralGuard — Monitoring Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --primary: #0f62fe;
+      --accent: #0d9488;
+      --text: #162032;
+      --muted: #5b6b82;
+      --border: #dce4f0;
+      --ok: #137333;
+      --ok-bg: #e6f4ea;
+      --warn-bg: #fff8e6;
+      --warn-border: #f59e0b;
+      --warn-text: #7c4a03;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 35, 68, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .badge.err { background: #fef2f2; color: #991b1b; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+    .table-wrap { overflow-x: auto; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #edf2ff;
+      color: #0043ce;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-risk-low { background: #e6f4ea; color: #137333; }
+    .pill-risk-medium { background: #fff4e5; color: #b45309; }
+    .pill-risk-high { background: #fef2f2; color: #b91c1c; }
+    .triage-hero {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+    .triage-accuracy {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--ok);
+      line-height: 1;
+    }
+    .triage-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .triage-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .triage-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .triage-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .triage-stat strong {
+      display: block;
+      font-size: 18px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .triage-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 6px 0 0;
+    }
+    .chart-empty { color: var(--muted); font-size: 13px; padding: 24px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>OralGuard Monitoring Dashboard</h1>
+        <p id="modeLabel">Loading server status...</p>
+      </div>
+      <div class="header-actions">
+        <span id="healthBadge" class="badge">Checking</span>
+        <button id="refreshBtn" class="btn">Refresh</button>
+        <a href="/" class="btn btn-primary">Mobile Screening UI</a>
+      </div>
+    </header>
+
+    <div class="disclaimer">
+      AI-generated preliminary screening result. This is not a medical diagnosis. Clinical examination by a qualified healthcare professional is required.
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Screenings</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+        <div id="kpiSessions" class="kpi-sub">0 unique client sessions</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Selected Model</div>
+        <div id="kpiModel" class="kpi-value" style="font-size:19px;">—</div>
+        <div id="kpiModelMeta" class="kpi-sub">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Avg Inference Time</div>
+        <div id="kpiLatency" class="kpi-value">0 ms</div>
+        <div id="kpiLatencyRange" class="kpi-sub">min / max: —</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Request Status</div>
+        <div id="kpiStatus" class="kpi-value" style="font-size:20px;">Ready</div>
+        <div id="kpiUpdated" class="kpi-sub">—</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Risk-Level Screening Distribution</h2>
+        <div id="chartContainer"></div>
+      </div>
+      <div class="card">
+        <h2>Binary Risk Triage Performance</h2>
+        <div id="modelDetails" style="font-size:13px; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Screening Records</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp (UTC)</th>
+              <th>Session ID</th>
+              <th>Request ID</th>
+              <th>Risk Level</th>
+              <th>Confidence</th>
+              <th>Model</th>
+              <th>Time (ms)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody">
+            <tr><td colspan="8" class="chart-empty">No screening records yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RISK_COLORS = {
+        "LOW RISK": "#16a34a",
+        "MEDIUM RISK": "#d97706",
+        "HIGH RISK": "#dc2626",
+      };
+
+      const CLASS_TO_RISK = {
+        Normal: { level: "LOW RISK", key: "low" },
+        Benign: { level: "LOW RISK", key: "low" },
+        OPMD: { level: "MEDIUM RISK", key: "medium" },
+        OSCC: { level: "HIGH RISK", key: "high" },
+      };
+
+      function getRiskBadgeInfo(record) {
+        const mapped = CLASS_TO_RISK[record.predicted_class] || { level: "MEDIUM RISK", key: "medium" };
+        return {
+          level: record.risk_level || mapped.level,
+          key: record.risk_key || mapped.key,
+        };
+      }
+
+      function renderBarChart(dist) {
+        const container = document.getElementById("chartContainer");
+        const order = ["LOW RISK", "MEDIUM RISK", "HIGH RISK"];
+        const entries = order.map((k) => [k, Number((dist || {})[k] || 0)]);
+        const total = entries.reduce((sum, [, v]) => sum + v, 0);
+        if (total === 0) {
+          container.innerHTML = '<div class="chart-empty">No screenings recorded yet.</div>';
+          return;
+        }
+        const maxVal = Math.max(...entries.map(([, v]) => v), 1);
+        const w = 520, barH = 34, gap = 16, padLeft = 115, padRight = 54, padTop = 12;
+        const h = padTop + entries.length * (barH + gap) + 10;
+        const plotW = w - padLeft - padRight;
+
+        let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Risk-level screening distribution chart">`;
+        entries.forEach(([label, count], idx) => {
+          const y = padTop + idx * (barH + gap);
+          const bw = count > 0 ? Math.max((count / maxVal) * plotW, 8) : 0;
+          const col = RISK_COLORS[label] || "#64748b";
+          svg += `
+            <text x="${padLeft - 10}" y="${y + barH / 2 + 5}" text-anchor="end" font-size="12.5" font-weight="700" fill="#162032">${label}</text>
+            <rect x="${padLeft}" y="${y}" width="${plotW}" height="${barH}" rx="7" fill="#edf2f7"></rect>
+            ${bw > 0 ? `<rect x="${padLeft}" y="${y}" width="${bw}" height="${barH}" rx="7" fill="${col}"></rect>` : ""}
+            <text x="${padLeft + (bw > 0 ? bw : 0) + 8}" y="${y + barH / 2 + 5}" font-size="13" font-weight="700" fill="#162032">${count}</text>
+          `;
+        });
+        svg += "</svg>";
+        container.innerHTML = svg;
+      }
+
+      async function loadStats() {
+        const badge = document.getElementById("healthBadge");
+        try {
+          const res = await fetch("/api/stats");
+          if (!res.ok) throw new Error("API error");
+          const data = await res.json();
+          const stats = data.stats || {};
+          const model = data.selected_model || {};
+
+          badge.textContent = data.health === "ok" ? "Server Healthy" : "Degraded";
+          badge.classList.toggle("err", data.health !== "ok");
+
+          document.getElementById("modeLabel").textContent =
+            `Mode: ${data.deployment_mode} · Last updated: ${new Date(data.timestamp_utc).toLocaleTimeString()}`;
+
+          document.getElementById("kpiTotal").textContent = stats.total_requests ?? 0;
+          document.getElementById("kpiSessions").textContent = `${stats.unique_sessions ?? 0} unique client sessions`;
+          document.getElementById("kpiModel").textContent = model.model_name || "—";
+          document.getElementById("kpiModelMeta").textContent =
+            `Type: ${model.model_type || "—"} · Size: ${model.model_size_mb ?? "—"} MB`;
+          document.getElementById("kpiLatency").textContent = `${Number(stats.avg_processing_time_ms || 0).toFixed(1)} ms`;
+          document.getElementById("kpiLatencyRange").textContent =
+            `min ${Number(stats.min_processing_time_ms || 0).toFixed(1)} / max ${Number(stats.max_processing_time_ms || 0).toFixed(1)} ms`;
+
+          const statusEntries = Object.entries(stats.status_distribution || {});
+          document.getElementById("kpiStatus").textContent =
+            statusEntries.length ? statusEntries.map(([k, v]) => `${v} ${k}`).join(" · ") : "Ready";
+          document.getElementById("kpiUpdated").textContent =
+            `Auto-refresh every 5s`;
+
+          renderBarChart(stats.risk_distribution || {});
+
+          const bt = model.binary_risk_triage || {};
+          const accText = bt.accuracy_pct != null ? `${Number(bt.accuracy_pct).toFixed(2)}%` : "91.89%";
+          const precText = bt.precision_pct != null ? `${bt.precision_pct}%` : "92%";
+          const recText = bt.recall_pct != null ? `${bt.recall_pct}%` : "92%";
+          const f1Text = bt.f1_score_pct != null ? `${bt.f1_score_pct}%` : "92%";
+          document.getElementById("modelDetails").innerHTML = `
+            <div class="triage-hero">
+              <div class="triage-accuracy">${accText}</div>
+              <div class="triage-label">Binary Risk Triage Accuracy</div>
+            </div>
+            <div class="triage-metrics">
+              <div class="triage-stat"><span>Precision</span><strong>${precText}</strong></div>
+              <div class="triage-stat"><span>Recall</span><strong>${recText}</strong></div>
+              <div class="triage-stat"><span>F1-Score</span><strong>${f1Text}</strong></div>
+            </div>
+            <p class="triage-note">
+              <strong>Triage Grouping:</strong> Normal + Benign &rarr; LOW RISK &nbsp;|&nbsp; OPMD + OSCC &rarr; HIGHER RISK
+            </p>
+            <p class="triage-note">
+              <strong>Ensemble Size:</strong> ${model.model_size_mb ?? "—"} MB &nbsp;&middot;&nbsp; <strong>Test Set:</strong> n = ${bt.test_support ?? 148}
+            </p>
+          `;
+
+          const tbody = document.getElementById("recordsBody");
+          const records = data.recent_records || [];
+          if (!records.length) {
+            tbody.innerHTML = '<tr><td colspan="8" class="chart-empty">No screening records yet.</td></tr>';
+          } else {
+            tbody.innerHTML = records.map((r) => {
+              const rb = getRiskBadgeInfo(r);
+              return `
+              <tr>
+                <td class="mono">${r.timestamp_utc.replace("T", " ").slice(0, 19)}</td>
+                <td><span class="pill">${r.session_id}</span></td>
+                <td class="mono">${r.request_id.slice(0, 8)}...</td>
+                <td><span class="pill pill-risk-${rb.key}">${rb.level}</span></td>
+                <td>${(r.confidence * 100).toFixed(1)}%</td>
+                <td>${r.model_name}</td>
+                <td>${Number(r.processing_time_ms).toFixed(1)}</td>
+                <td><span class="pill pill-ok">${r.status}</span></td>
+              </tr>
+            `;
+            }).join("");
+          }
+        } catch (e) {
+          badge.textContent = "Unreachable";
+          badge.classList.add("err");
+        }
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", loadStats);
+      loadStats();
+      setInterval(loadStats, 5000);
+    })();
+  </script>
+</body>
+</html>

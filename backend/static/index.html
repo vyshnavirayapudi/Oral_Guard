@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>OralGuard — Oral Lesion Screening</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --primary: #0f62fe;
+      --primary-dark: #0043ce;
+      --accent: #0d9488;
+      --text: #162032;
+      --muted: #5b6b82;
+      --border: #d9e2ef;
+      --warn-bg: #fff8e6;
+      --warn-border: #f59e0b;
+      --warn-text: #7c4a03;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --radius: 16px;
+      --shadow: 0 8px 28px rgba(15, 35, 68, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px 14px 48px;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(15, 98, 254, 0.28);
+    }
+    .brand h1 {
+      font-size: 20px;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #b7e1c4;
+    }
+    .status-pill.offline {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: #fecaca;
+    }
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 98, 254, 0.14);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #edf2ff;
+      color: var(--primary-dark);
+      border: 1px solid #c7d7ff;
+    }
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--text);
+      width: 100%;
+      margin-top: 10px;
+    }
+    .file-input { display: none; }
+    .preview-wrap {
+      margin-top: 12px;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #f9fbfe;
+    }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .spinner-box {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      margin-top: 10px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #bfdbfe;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #fecaca;
+      font-size: 13px;
+    }
+    .pred-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .risk-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .risk-low {
+      background: #e6f4ea;
+      color: #137333;
+      border: 1.5px solid #81c995;
+    }
+    .risk-low .risk-dot { background: #137333; }
+    .risk-medium {
+      background: #fff4e5;
+      color: #b45309;
+      border: 1.5px solid #f59e0b;
+    }
+    .risk-medium .risk-dot { background: #d97706; }
+    .risk-high {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #f87171;
+    }
+    .risk-high .risk-dot { background: #dc2626; }
+    .pred-conf {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: right;
+    }
+    .patient-msg-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--primary);
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .patient-msg-box.risk-msg-low {
+      background: #f0fdf4;
+      border-left-color: #16a34a;
+      color: #14532d;
+    }
+    .patient-msg-box.risk-msg-medium {
+      background: #fffbeb;
+      border-left-color: #d97706;
+      color: #78350f;
+    }
+    .patient-msg-box.risk-msg-high {
+      background: #fef2f2;
+      border-left-color: #dc2626;
+      color: #7f1d1d;
+    }
+    .patient-msg-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+    .prob-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .prob-row { margin-bottom: 9px; }
+    .prob-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e6edf5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .bar-fill.bar-low { background: #16a34a; }
+    .bar-fill.bar-medium { background: #d97706; }
+    .bar-fill.bar-high { background: #dc2626; }
+    .history-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .history-badge.low { background: #e6f4ea; color: #137333; }
+    .history-badge.medium { background: #fff4e5; color: #b45309; }
+    .history-badge.high { background: #fef2f2; color: #b91c1c; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .meta-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .meta-item strong {
+      word-break: break-all;
+      font-size: 12px;
+    }
+    .history-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 13px;
+    }
+    .history-item:first-child { border-top: none; padding-top: 0; }
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+    .history-sub {
+      color: var(--muted);
+      font-size: 11px;
+      word-break: break-all;
+    }
+    .footer-link {
+      text-align: center;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .footer-link a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">OG</div>
+        <div>
+          <h1>OralGuard</h1>
+          <p>Offline Local Wi-Fi Screening</p>
+        </div>
+      </div>
+      <div id="healthPill" class="status-pill">Checking...</div>
+    </header>
+
+    <div class="disclaimer">
+      AI-generated preliminary screening result. This is not a medical diagnosis. Clinical examination by a qualified healthcare professional is required.
+    </div>
+
+    <div class="card">
+      <h2>1. Device Session</h2>
+      <label for="sessionId">Session ID (unique per phone)</label>
+      <input type="text" id="sessionId" maxlength="64" placeholder="e.g., PHONE-01" />
+      <p class="hint">Each Android phone uses its own Session ID so results and history remain isolated.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Capture or Upload Oral Image</h2>
+      <div class="btn-row">
+        <label class="btn btn-secondary" for="cameraInput">📷 Camera</label>
+        <label class="btn btn-secondary" for="galleryInput">🖼️ Upload</label>
+      </div>
+      <input class="file-input" type="file" id="cameraInput" accept="image/*" capture="environment" />
+      <input class="file-input" type="file" id="galleryInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+      <div id="previewWrap" class="preview-wrap hidden">
+        <img id="previewImg" alt="Selected oral image preview" />
+        <p id="fileInfo" class="hint"></p>
+      </div>
+
+      <button id="submitBtn" class="btn btn-primary" disabled>Submit for Screening</button>
+
+      <div id="spinnerBox" class="spinner-box">
+        <div class="spinner"></div>
+        <span>Analyzing image on local laptop...</span>
+      </div>
+      <div id="errorBox" class="error-box"></div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h2>3. Screening Result</h2>
+      <div class="pred-header">
+        <div id="riskBadge" class="risk-badge risk-low"><span class="risk-dot"></span><span id="riskLabel">—</span></div>
+        <div id="predConf" class="pred-conf">—</div>
+      </div>
+      <div id="patientMsgBox" class="patient-msg-box risk-msg-low">
+        <div class="patient-msg-title">Preliminary Screening Guidance</div>
+        <div id="patientMsgText">—</div>
+      </div>
+      <div class="prob-section-title">Risk-Level Probability Summary</div>
+      <div id="probBars"></div>
+      <p class="hint" style="margin-top:10px;">
+        <strong>Note:</strong> Preliminary AI screening result only — NOT a medical diagnosis. Always consult a qualified healthcare professional.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item"><span>Model Name</span><strong id="metaModel">—</strong></div>
+        <div class="meta-item"><span>Processing Time</span><strong id="metaTime">—</strong></div>
+        <div class="meta-item" style="grid-column: span 2;"><span>Request ID</span><strong id="metaReqId">—</strong></div>
+      </div>
+      <button id="newScreenBtn" class="btn btn-ghost">Start New Screening</button>
+    </div>
+
+    <div class="card">
+      <h2>4. This Session's History</h2>
+      <div id="historyList"><p class="hint">No screenings recorded for this session yet.</p></div>
+    </div>
+
+    <div class="footer-link">
+      <a href="/dashboard">Open Monitoring Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "oralguard_session_id";
+      const sessionInput = document.getElementById("sessionId");
+      const cameraInput = document.getElementById("cameraInput");
+      const galleryInput = document.getElementById("galleryInput");
+      const previewWrap = document.getElementById("previewWrap");
+      const previewImg = document.getElementById("previewImg");
+      const fileInfo = document.getElementById("fileInfo");
+      const submitBtn = document.getElementById("submitBtn");
+      const spinnerBox = document.getElementById("spinnerBox");
+      const errorBox = document.getElementById("errorBox");
+      const resultCard = document.getElementById("resultCard");
+      const riskBadge = document.getElementById("riskBadge");
+      const riskLabel = document.getElementById("riskLabel");
+      const patientMsgBox = document.getElementById("patientMsgBox");
+      const patientMsgText = document.getElementById("patientMsgText");
+      const predConf = document.getElementById("predConf");
+      const probBars = document.getElementById("probBars");
+      const metaModel = document.getElementById("metaModel");
+      const metaTime = document.getElementById("metaTime");
+      const metaReqId = document.getElementById("metaReqId");
+      const historyList = document.getElementById("historyList");
+      const newScreenBtn = document.getElementById("newScreenBtn");
+      const healthPill = document.getElementById("healthPill");
+
+      let selectedFile = null;
+      let activeRequestId = null;
+
+      function getOrInitSessionId() {
+        let saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+          const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+          saved = "PHONE-" + rand;
+          localStorage.setItem(STORAGE_KEY, saved);
+        }
+        return saved;
+      }
+
+      sessionInput.value = getOrInitSessionId();
+      sessionInput.addEventListener("change", () => {
+        const clean = sessionInput.value.trim();
+        if (clean) {
+          localStorage.setItem(STORAGE_KEY, clean);
+          loadSessionHistory();
+        }
+      });
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+      }
+      function clearError() {
+        errorBox.textContent = "";
+        errorBox.style.display = "none";
+      }
+
+      function handleFilePicked(file) {
+        clearError();
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          showError("Image exceeds 10 MB limit. Please choose a smaller image.");
+          return;
+        }
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImg.src = e.target.result;
+          previewWrap.classList.remove("hidden");
+          fileInfo.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        };
+        reader.readAsDataURL(file);
+        submitBtn.disabled = false;
+      }
+
+      cameraInput.addEventListener("change", (e) => handleFilePicked(e.target.files[0]));
+      galleryInput.addEventListener("change", (e) => handleFilePicked(e.target.files[0]));
+
+      async function checkHealth() {
+        try {
+          const res = await fetch("/health");
+          if (!res.ok) throw new Error("Server error");
+          const data = await res.json();
+          healthPill.textContent = data.status === "ok" ? "Online" : "Degraded";
+          healthPill.classList.toggle("offline", data.status !== "ok");
+        } catch {
+          healthPill.textContent = "Offline";
+          healthPill.classList.add("offline");
+        }
+      }
+
+      const RISK_FALLBACK = {
+        Normal: {
+          level: "LOW RISK",
+          key: "low",
+          msg: "Your oral screening result appears normal. Maintain good oral hygiene and continue regular dental check-ups every 6 months.",
+        },
+        Benign: {
+          level: "LOW RISK",
+          key: "low",
+          msg: "No high-risk pattern was identified in this screening. However, if you notice persistent oral changes or discomfort, consult a dental professional.",
+        },
+        OPMD: {
+          level: "MEDIUM RISK",
+          key: "medium",
+          msg: "Your screening indicates an oral potentially malignant disorder pattern. Please consult a qualified dental professional for further clinical evaluation.",
+        },
+        OSCC: {
+          level: "HIGH RISK",
+          key: "high",
+          msg: "Your screening indicates a potentially serious oral lesion pattern. Please seek prompt evaluation from a qualified oral cancer specialist.",
+        },
+      };
+
+      function getRiskView(data) {
+        const fb = RISK_FALLBACK[data.predicted_class] || {
+          level: "MEDIUM RISK",
+          key: "medium",
+          msg: "This preliminary screening result could not be clearly categorized. Please consult a qualified dental professional for further clinical evaluation.",
+        };
+        return {
+          riskLevel: data.risk_level || fb.level,
+          riskKey: data.risk_key || fb.key,
+          patientMessage: data.patient_message || fb.msg,
+        };
+      }
+
+      function computeRiskProbs(data) {
+        if (data.risk_probabilities) {
+          return data.risk_probabilities;
+        }
+        const p = data.probabilities || {};
+        return {
+          "LOW RISK": (p.Normal || 0) + (p.Benign || 0),
+          "MEDIUM RISK": p.OPMD || 0,
+          "HIGH RISK": p.OSCC || 0,
+        };
+      }
+
+      function renderResult(data) {
+        const rv = getRiskView(data);
+        riskLabel.textContent = rv.riskLevel;
+        riskBadge.className = `risk-badge risk-${rv.riskKey}`;
+        patientMsgText.textContent = rv.patientMessage;
+        patientMsgBox.className = `patient-msg-box risk-msg-${rv.riskKey}`;
+        predConf.textContent = `${(data.confidence * 100).toFixed(1)}% screening conf.`;
+        metaModel.textContent = data.model_name;
+        metaTime.textContent = `${Number(data.processing_time_ms).toFixed(1)} ms`;
+        metaReqId.textContent = data.request_id;
+
+        probBars.innerHTML = "";
+        const riskProbs = computeRiskProbs(data);
+        const order = [
+          ["LOW RISK", "bar-low"],
+          ["MEDIUM RISK", "bar-medium"],
+          ["HIGH RISK", "bar-high"],
+        ];
+        order.forEach(([label, barClass]) => {
+          const val = Number(riskProbs[label] || 0);
+          const pct = Math.max(0, Math.min(100, val * 100)).toFixed(1);
+          const row = document.createElement("div");
+          row.className = "prob-row";
+          row.innerHTML = `
+            <div class="prob-label"><span>${label}</span><span>${pct}%</span></div>
+            <div class="bar-bg"><div class="bar-fill ${barClass}" style="width:${pct}%"></div></div>
+          `;
+          probBars.appendChild(row);
+        });
+        resultCard.classList.remove("hidden");
+        resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      async function loadSessionHistory() {
+        const sid = sessionInput.value.trim();
+        if (!sid) return;
+        try {
+          const res = await fetch(`/api/history?session_id=${encodeURIComponent(sid)}&limit=10`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data.records || data.records.length === 0) {
+            historyList.innerHTML = '<p class="hint">No screenings recorded for this session yet.</p>';
+            return;
+          }
+          historyList.innerHTML = "";
+          data.records.forEach((rec) => {
+            const rv = getRiskView(rec);
+            const div = document.createElement("div");
+            div.className = "history-item";
+            const dt = new Date(rec.timestamp_utc).toLocaleString();
+            div.innerHTML = `
+              <div class="history-top">
+                <span class="history-badge ${rv.riskKey}">${rv.riskLevel}</span>
+                <span>${Number(rec.processing_time_ms).toFixed(1)} ms</span>
+              </div>
+              <div class="history-sub">${dt} · ID: ${rec.request_id}</div>
+            `;
+            historyList.appendChild(div);
+          });
+        } catch {
+          // Ignore transient fetch errors
+        }
+      }
+
+      submitBtn.addEventListener("click", async () => {
+        clearError();
+        const sid = sessionInput.value.trim();
+        if (!sid) {
+          showError("Please enter a Session ID for this device.");
+          return;
+        }
+        if (!selectedFile) {
+          showError("Please capture or upload an image first.");
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY, sid);
+
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        formData.append("session_id", sid);
+
+        submitBtn.disabled = true;
+        spinnerBox.style.display = "flex";
+        activeRequestId = null;
+
+        try {
+          const res = await fetch("/api/screen", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.detail || "Screening failed.");
+          }
+          // Verify response matches this device's session ID before rendering
+          if (data.session_id !== sid) {
+            throw new Error("Session mismatch detected. Result discarded.");
+          }
+          activeRequestId = data.request_id;
+          renderResult(data);
+          await loadSessionHistory();
+        } catch (err) {
+          showError(err.message || "Network error submitting image.");
+        } finally {
+          spinnerBox.style.display = "none";
+          submitBtn.disabled = !selectedFile;
+        }
+      });
+
+      newScreenBtn.addEventListener("click", () => {
+        selectedFile = null;
+        activeRequestId = null;
+        cameraInput.value = "";
+        galleryInput.value = "";
+        previewWrap.classList.add("hidden");
+        resultCard.classList.add("hidden");
+        submitBtn.disabled = true;
+        clearError();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      checkHealth();
+      loadSessionHistory();
+    })();
+  </script>
+</body>
+</html>

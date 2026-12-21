@@ -1,0 +1,17 @@
+# Optional cloud deployment blueprint for Render (separate from local Wi-Fi fog server).
+# Note: The 3-CNN TensorFlow ensemble typically requires >= 2 GB RAM (Standard plan or Hugging Face Spaces Docker free tier).
+services:
+  - type: web
+    name: oralguard-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ORALGUARD_DEPLOYMENT_MODE
+        value: cloud_demo
+      - key: ORALGUARD_STORE_IMAGES
+        value: "false"
+      - key: ORALGUARD_DB_PATH
+        value: /tmp/oralguard.db
+      - key: ORALGUARD_UPLOAD_DIR
+        value: /tmp/oralguard_uploads

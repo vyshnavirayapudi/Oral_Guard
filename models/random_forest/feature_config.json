@@ -1,0 +1,14 @@
+{
+  "feature_version": "oralguard_rf_v1_382",
+  "image_size": [
+    128,
+    128
+  ],
+  "feature_dim": 382,
+  "class_names": [
+    "Benign",
+    "Normal",
+    "OPMD",
+    "OSCC"
+  ]
+}

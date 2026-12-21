@@ -1,0 +1,54 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables & secrets
+.env
+.env.*
+*.key
+*.pem
+*.crt
+
+# Datasets & archives (keep local only, exclude from GitHub)
+train/
+valid/
+test/
+oralguard_dataset/
+oralguard_dataset.zip
+dataset/raw/
+dataset/splits/
+README.dataset.txt
+README.roboflow.txt
+
+# Runtime SQLite database & patient/test uploads (privacy & cleanliness)
+database/*.db
+database/*.db-shm
+database/*.db-wal
+database/*.sqlite*
+database/uploads/*
+!database/uploads/.gitkeep
+
+# Temporary training evaluation arrays
+models/*/*.npy
+results/reports/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
